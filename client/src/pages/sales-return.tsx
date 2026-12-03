@@ -997,7 +997,7 @@ const filteredCustomers = useMemo(() => {
   }, [formData.firstWeight, formData.secondWeight]);
 
   // DC Data Fetching Function for Sales Return
- const fetchDcData = async (dcNo: string, rowIndex: number) => {
+const fetchDcData = async (dcNo: string, rowIndex: number) => {
   if (!dcNo || dcNo.trim() === "") {
     alert("Please enter DC No");
     return;
@@ -1017,6 +1017,9 @@ const filteredCustomers = useMemo(() => {
 
     if (data && data.items && data.items.length > 0) {
       const item = data.items[0];
+
+      // ✅ YEH LINE ADD KARO — DC No se DC ID check karne ke liye
+      console.log("🔍 DC No:", dcNo, "→ DC ID:", item.dc_id);
 
       const branchName = formData.branch || "";
 
@@ -1047,10 +1050,14 @@ const filteredCustomers = useMemo(() => {
           customerId: item.customer_id || "",
           itemId: item.item_id || "",
           itemCode: item.item_code || "",
-
-          // ✅ ADD THIS — DC se remarks fetch karein
           remarks: item.remarks || "",
         };
+
+        // ✅ YEH BHI ADD KARO — state mein sahi set hui ya nahi confirm karne ke liye
+        console.log(
+          `✅ Row ${rowIndex} updated → dcNo: "${updated[rowIndex].dcNo}", dcId: "${updated[rowIndex].dcId}"`
+        );
+
         return updated;
       });
 
@@ -1691,6 +1698,13 @@ const fetchSaleReturnIgpData = async (dcNo: string, rowIndex: number) => {
       return;
     }
 
+    // ✅ DC No → DC ID check (YEH ADD KARO)
+    console.log(
+      "🔍 DC No:", dcNo,
+      "→ DC ID:", items[0]?.dc_id,
+      "| Full first item:", items[0]
+    );
+
     // ✅ Get branch name
     const selectedBranch = branches.find(
       (b) => b.branch_id.toString() === formData.branchId?.toString()
@@ -1699,7 +1713,7 @@ const fetchSaleReturnIgpData = async (dcNo: string, rowIndex: number) => {
 
     // ✅ Map items to details rows
     const newEntries = items.map((item: any) => ({
-      srNo: item.dc_no || dcNo,                    // ✅ SR # mein DC No hi rahega
+      srNo: item.dc_no || dcNo,
       doId: item.do_id || "",
       dcNo: item.dc_no || dcNo,
       doNo: item.delivery_order_no ? String(item.delivery_order_no) : "",
@@ -1716,18 +1730,24 @@ const fetchSaleReturnIgpData = async (dcNo: string, rowIndex: number) => {
       doQty: item.do_qty ? String(item.do_qty) : "",
       branch: branchNameToShow,
       branchId: formData.branchId,
-      dcId: item.dc_id || "",
+     dcId: item.igp_id || "", 
       igpNo: item.igp_no || "",
       igpId: item.igp_id || "",
-      remarks: item.remarks || "",          // ✅ remarks fetch
+      remarks: item.remarks || "",
       freight: parseFloat(item.freight || "0") || 0,
       isFetched: true,
     }));
 
+    // ✅ Mapped entries mein DC ID check (YEH BHI ADD KARO)
+    console.log(
+      "✅ Mapped entries →",
+      newEntries.map((e: any) => ({ dcNo: e.dcNo, dcId: e.dcId, igpId: e.igpId }))
+    );
+
     // ✅ Update details array
     setdetails((prev) => {
       const updated = [...prev];
-      newEntries.forEach((entry:any, idx:any) => {
+      newEntries.forEach((entry: any, idx: any) => {
         updated[rowIndex + idx] = {
           ...updated[rowIndex + idx],
           ...entry,
@@ -1746,7 +1766,7 @@ const fetchSaleReturnIgpData = async (dcNo: string, rowIndex: number) => {
 
     // ✅ Update master freight (total)
     const totalFreight = newEntries.reduce(
-      (sum:any, e:any) => sum + (e.freight || 0),
+      (sum: any, e: any) => sum + (e.freight || 0),
       0
     );
     if (totalFreight > 0) {
@@ -2230,6 +2250,9 @@ const totalFeedBags = nonEmptyRows.reduce((sum, row) => {
           // 🆕 Add item_id for DB save
           item_id: item.item_id || item.id || null,
            branch_id: formData.branchId ? parseInt(formData.branchId, 10) : null, // ✅ NEW
+  // ✅ ADD THIS — igp_id ko dc_id mein bhejo
+  dc_id: item.dcId || item.igpId || item.igp_id || null,
+  igp_no: item.igpNo || item.igp_no || null,
            total_weight_diff:
     formData.firstWeight && formData.secondWeight
       ? parseFloat(formData.firstWeight) - parseFloat(formData.secondWeight)

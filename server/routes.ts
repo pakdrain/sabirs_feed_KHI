@@ -8046,6 +8046,41 @@ app.post("/api/freight/approve/:freightId", async (req: Request, res: Response) 
 });
 
 
+app.post("/api/freight/cancel/:freightId", async (req: Request, res: Response) => {
+  const { freightId } = req.params;
+  const userId = req.body.userId || 1; // user performing approval
+  const now = new Date();
+
+  try {
+    // Update gl_freight status
+    const updateQuery = `
+      UPDATE gl_freight
+      SET status = 'CANCELLED',
+          cancelled_by = $1,
+          cancel_date = $2,
+          last_update_by = $1,
+          last_update_date = $2
+      WHERE freight_id = $3
+      RETURNING *
+    `;
+    const result = await pool.query(updateQuery, [userId, now, freightId]);
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "Freight voucher not found" });
+    }
+
+    res.json({
+      success: true,
+      freight: result.rows[0],
+      message: "Freight voucher approved successfully",
+    });
+  } catch (err) {
+    console.error("❌ Error approving freight voucher:", err);
+    res.status(500).json({ error: "Failed to approve voucher" });
+  }
+});
+
+
 
 
 

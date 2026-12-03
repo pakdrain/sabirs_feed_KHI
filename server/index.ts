@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { addSalesRoute } from "./routes-simple";
 import { setupVite, serveStatic, log } from "./vite";
 import { SerialPort } from "serialport";
+import os from "os";
 import { videoStreamService } from './video-stream';
 
 // Ensure environment variables are loaded
@@ -342,121 +343,144 @@ app.use(
   // SERVER CONFIG
   // ==========================================================
 
-  const port = 5000;
-  const host = "192.168.10.5";
+ const port = 5000;
+const host = "0.0.0.0";   // ✅ All interfaces — IP change pe bhi kaam karega
 
-  server
-    .listen(
-      port,
-      host,
-      () => {
-        log(
-          `✅ Server running at http://${host}:${port}`
-        );
-
-        log(
-          `📡 Connecting to ${currentComPort} weight indicator...`
-        );
-
-        // ====================================================
-        // AUTO CONNECT WEIGHT SCALE
-        // ====================================================
-
-        setTimeout(() => {
-          connectToWeightScale();
-        }, 2000);
-
-        // ====================================================
-        // START DATABASE BACKUP / SYNC
-        // ====================================================
-
-        log("");
-
-        log(
-          "===================================================="
-        );
-
-        log(
-          "💾 DATABASE BACKUP / SYNC"
-        );
-
-        log(
-          "===================================================="
-        );
-
-        log(
-          "📍 Source: LOCAL PostgreSQL"
-        );
-
-        log(
-          "📍 Destination: LIVE PostgreSQL"
-        );
-
-        log(
-          "📋 Database: MF_WB"
-        );
-
-        log(
-          "📋 Tables: 6"
-        );
-
-        log(
-          "   - wb_weighbridge"
-        );
-
-        log(
-          "   - wb_weighbridge_items_purchase"
-        );
-
-        log(
-          "   - gl_freight"
-        );
-
-        log(
-          "   - gl_freight_items"
-        );
-
-        log(
-          "   - gl_vouchers"
-        );
-
-        log(
-          "   - gl_voucher_accounts"
-        );
-
-        log(
-          "⏱️ Automatic sync enabled"
-        );
-
-        log(
-          "===================================================="
-        );
-
-        // Start LOCAL → LIVE database sync
-        startDatabaseSync();
+// Helper: current LAN IPv4 auto-detect karo (log ke liye)
+function getLocalIpAddress(): string {
+  const nets = os.networkInterfaces();
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      if (net.family === "IPv4" && !net.internal) {
+        return net.address;
       }
-    )
-    .on(
-      "error",
-      (err: any) => {
-        if (
-          err.code ===
-          "EADDRINUSE"
-        ) {
-          log(
-            `❌ Port ${port} is already in use. Attempting to kill existing process...`
-          );
+    }
+  }
+  return "localhost";
+}
 
-          process.exit(1);
-        } else {
-          log(
-            `❌ Server error: ${err.message}`
-          );
+server
+  .listen(
+    port,
+    host,
+    () => {
+      const localIp = getLocalIpAddress();
 
-          throw err;
-        }
+      log(
+        `✅ Server running at http://${localIp}:${port}`
+      );
+
+      log(
+        `🔗 Also available at http://localhost:${port}`
+      );
+
+      log(
+        `🌐 Bound to all interfaces (0.0.0.0) — IP change safe`
+      );
+
+      log(
+        `📡 Connecting to ${currentComPort} weight indicator...`
+      );
+
+      // ====================================================
+      // AUTO CONNECT WEIGHT SCALE
+      // ====================================================
+
+      setTimeout(() => {
+        connectToWeightScale();
+      }, 2000);
+
+      // ====================================================
+      // START DATABASE BACKUP / SYNC
+      // ====================================================
+
+      log("");
+
+      log(
+        "===================================================="
+      );
+
+      log(
+        "💾 DATABASE BACKUP / SYNC"
+      );
+
+      log(
+        "===================================================="
+      );
+
+      log(
+        "📍 Source: LOCAL PostgreSQL"
+      );
+
+      log(
+        "📍 Destination: LIVE PostgreSQL"
+      );
+
+      log(
+        "📋 Database: MF_WB"
+      );
+
+      log(
+        "📋 Tables: 6"
+      );
+
+      log(
+        "   - wb_weighbridge"
+      );
+
+      log(
+        "   - wb_weighbridge_items_purchase"
+      );
+
+      log(
+        "   - gl_freight"
+      );
+
+      log(
+        "   - gl_freight_items"
+      );
+
+      log(
+        "   - gl_vouchers"
+      );
+
+      log(
+        "   - gl_voucher_accounts"
+      );
+
+      log(
+        "⏱️ Automatic sync enabled"
+      );
+
+      log(
+        "===================================================="
+      );
+
+      // Start LOCAL → LIVE database sync
+      startDatabaseSync();
+    }
+  )
+  .on(
+    "error",
+    (err: any) => {
+      if (
+        err.code ===
+        "EADDRINUSE"
+      ) {
+        log(
+          `❌ Port ${port} is already in use. Attempting to kill existing process...`
+        );
+
+        process.exit(1);
+      } else {
+        log(
+          `❌ Server error: ${err.message}`
+        );
+
+        throw err;
       }
-    );
+    }
+  );
 
   // ==========================================================
   // GRACEFUL SHUTDOWN

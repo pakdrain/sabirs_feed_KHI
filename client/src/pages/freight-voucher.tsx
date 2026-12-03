@@ -413,6 +413,46 @@ const handleDelete = async () => {
   }
 };
 
+const handleCancel = async () => {
+  if (!selectedRow) {
+    alert("Please select a voucher to cancel");
+    return;
+  }
+
+  if (!window.confirm(`Are you sure you want to cancel voucher ${selectedRow.voucher_no}? This action cannot be undone.`)) {
+    return;
+  }
+
+  try {
+    // Backend API endpoint aur method ke hisaab se update
+    const response = await fetch(`/api/freight/cancel/${selectedRow.freight_id}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: 1 }) // Or actual userId from your auth
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || "Failed to cancel voucher");
+    }
+
+    const data = await response.json();
+
+    // Remove the cancelled row from state
+    setFreightVouchers(prev =>
+      prev.filter(row => row.freight_id !== selectedRow.freight_id)
+    );
+
+    // Clear selected row
+    setSelectedRow(null);
+    
+    // Message backend response ke hisaab se update
+    alert(`Voucher ${selectedRow.voucher_no} cancel successfully! cancelled ${data.deletedItemsCount} items.`);
+  } catch (err) {
+    console.error("Error deleting voucher:", err);
+    alert(err.message || "Error deleting voucher");
+  }
+};
 
 
 const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -518,9 +558,9 @@ const handleApprove = async () => {
     }
   };
 
-  const handleCancel = () => {
-    console.log("Cancel clicked");
-  };
+  // const handleCancel = () => {
+  //   console.log("Cancel clicked");
+  // };
 
 const handleOnline = async () => {
     if (selectedVoucherIds.length === 0) {
@@ -1343,6 +1383,7 @@ const handlePrint = async () => {
   created_by: first.created_by,
   approved_by: first.approved_by,
   cheked_by: first.checked_by,
+  debit_name:first.debit_name,
   branch_name: "HEAD OFFICE",
   module: "Freight",
   status: "Y",
@@ -1370,7 +1411,7 @@ const handlePrint = async () => {
           <tr>
             <td>${serialNo}</td>
             <td>${item.debit_account_code || ""}</td>
-            <td>${item.debit_account_desc || ""}</td>
+            <td>${item.debit_name || ""}</td>
             <td>${item.remarks || ""}</td>
             <td style="text-align: right;">${formattedAmount}</td>
             <td style="text-align: right;">0</td>
@@ -1453,8 +1494,7 @@ const handlePrint = async () => {
 <h2 style="text-align:center;">SABIRS FEEDS (PVT.) LTD.</h2>
 <h3 style="text-align:center;text-decoration:underline;">FREIGHT VOUCHER</h3>
 
-<p><strong>Voucher #:</strong>_______</p>
-<p style="margin-left: 80%; font-size: 20px;"><strong>Date:</strong> ${
+<p><strong>Voucher #:</strong> ${voucherInfo.voucher_id || 'N/A'}</p><p style="margin-left: 80%; font-size: 20px;"><strong>Date:</strong> ${
       new Date(voucherInfo.voucher_date)
         .toLocaleDateString('en-GB', {
           day: '2-digit',
@@ -1506,7 +1546,6 @@ const handlePrint = async () => {
     <div class="signature-line"></div>
     <div>Received By</div>
     <div style="margin-top: 40%; font-size: 20px;">
-      Doc No: ${voucherInfo.voucher_id || 'N/A'}
     </div>
   </div>
 </div>
@@ -2050,11 +2089,19 @@ onChange={(e) => {
     Approve
   </button>
 
-  <button
+  {/* <button
     className="btn btn-success btn-sm"
     onClick={handleDelete}
   >
     Delete
+  </button> */}
+
+  
+  <button
+    className="btn btn-success btn-sm"
+    onClick={handleCancel}
+  >
+    Cancel
   </button>
 
   <button

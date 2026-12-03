@@ -1055,7 +1055,7 @@ const handleMasterAccountSelect = (account: any) => {
   
   console.log(`📝 Setting master account: ID=${accountId}, Code=${accountCode}, Desc=${accountDesc}`);
   
-  // ✅ CRITICAL FIX: Ensure acc_id is properly set to the SELECTED account ID, not 203
+  // ✅ CRITICAL FIX: Ensure acc_id is properly set to the SELECTED account ID, not 596
   setVendorVoucherData(prev => ({
     ...prev,
     vendorName: fullAccountName,
@@ -2763,7 +2763,7 @@ const handleBalanceVoucher = async () => {
         const useDefault = window.confirm(
           `⚠️ WARNING: No cash account selected for MBPV.\n\n` +
           `Please select a cash account from the Cash Account field first.\n\n` +
-          `Do you want to continue with default account 203?`
+          `Do you want to continue with default account 596?`
         );
         
         if (!useDefault) {
@@ -2774,7 +2774,7 @@ const handleBalanceVoucher = async () => {
         }
       }
     } else {
-      // ✅ For ALL OTHER VOUCHER TYPES (MCRV, MCPV, MBRV, FFCPV) - use master account if available, else 203
+      // ✅ For ALL OTHER VOUCHER TYPES (MCRV, MCPV, MBRV, FFCPV) - use master account if available, else 596
       if (vendorVoucherData.acc_id && vendorVoucherData.acc_id > 0) {
         accountId = vendorVoucherData.acc_id;
         console.log(`✅ Using master account ID for balance: ${accountId}`);
@@ -2783,7 +2783,7 @@ const handleBalanceVoucher = async () => {
         console.log(`✅ Using selectedRow.acc_id for balance: ${accountId}`);
       } else {
         accountId = 596;
-        console.log(`⚠️ Using default account 203 for balance (${currentVoucherType})`);
+        console.log(`⚠️ Using default account 596 for balance (${currentVoucherType})`);
       }
     }
 
@@ -2794,7 +2794,7 @@ const handleBalanceVoucher = async () => {
       narration: narration,
       account_source: currentVoucherType === 'MBPV' 
         ? (accountId === 596 ? "DEFAULT_FALLBACK" : "USER_SELECTED_CASH_ACCOUNT") 
-        : (accountId === 596 ? "DEFAULT_203" : "MASTER_ACCOUNT"),
+        : (accountId === 596 ? "DEFAULT_596" : "MASTER_ACCOUNT"),
       master_account: vendorVoucherData.vendorName
     });
 
@@ -4444,7 +4444,7 @@ const saveVendorVoucher = async () => {
       voucherNo: vendorVoucherData.vendorNo
     });
 
-    // ✅ CRITICAL FIX FOR MBPV: Use user-selected account directly, don't override with 203
+    // ✅ CRITICAL FIX FOR MBPV: Use user-selected account directly, don't override with 596
     let finalAccId = vendorVoucherData.acc_id;
     
     // ✅ For MBPV, we should NOT default to CASH AT MILL (50101-0002)
@@ -4722,7 +4722,7 @@ let balanceWasSuccessful = false;
 if (shouldBalance) {
   let balanceAccountId;
   
-  // ✅ FOR MBPV - ALWAYS use the user-selected cash account (never 203)
+  // ✅ FOR MBPV - ALWAYS use the user-selected cash account (never 596)
   if (vendorVoucherData.voucherType === 'MBPV') {
     // MBPV MUST use the selected cash account
     if (finalAccId && finalAccId > 0) {
@@ -4739,7 +4739,7 @@ if (shouldBalance) {
       return;
     }
   } else {
-    // For MCRV, MCPV, MBRV, FFCPV - use the master account if available, otherwise default to 203
+    // For MCRV, MCPV, MBRV, FFCPV - use the master account if available, otherwise default to 596
     if (finalAccId && finalAccId > 0) {
       balanceAccountId = finalAccId;
       console.log(`✅ Using master account for balance: ${balanceAccountId}`);
@@ -4748,7 +4748,7 @@ if (shouldBalance) {
       console.log(`✅ Using vendorVoucherData.acc_id for balance: ${balanceAccountId}`);
     } else {
       balanceaccountId = 596;
-      console.log(`⚠️ Using default account 203 for balance (${vendorVoucherData.voucherType})`);
+      console.log(`⚠️ Using default account 596 for balance (${vendorVoucherData.voucherType})`);
     }
   }
   

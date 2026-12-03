@@ -1347,7 +1347,7 @@ const handleSave = async (): Promise<void> => {
         console.log(`  Debit from row: ${debitValue} (raw: ${row.debit})`);
         console.log(`  Debit Account Code: ${debitAccountCode}`);
         console.log(`  Debit Account Desc: ${debitAccountDesc}`);
-        console.log(`  Credit will be hardcoded to: 203`);
+        console.log(`  Credit will be hardcoded to: 596`);
         console.log(`  Credit Account Code: ${row.credit_account_code || "596"}`);
         console.log(`  Credit Account Desc: ${row.credit_account_desc || ""}`);
         console.log(`  freight_charged_to: I (Item)`);
@@ -1369,7 +1369,7 @@ const handleSave = async (): Promise<void> => {
           debit_account_code: debitAccountCode,
           debit_account_desc: debitAccountDesc,
           
-          // Credit information (always 203)
+          // Credit information (always 596)
           credit: 596,
           credit_account_code: row.credit_account_code || "596",
           credit_account_desc: row.credit_account_desc || "",
@@ -1378,7 +1378,7 @@ const handleSave = async (): Promise<void> => {
           remarks: row.remarks || "",
         });
         
-        console.log(`  ✅ Item row ${index} added with Debit: ${debitValue} (${debitAccountCode}), Credit: 203`);
+        console.log(`  ✅ Item row ${index} added with Debit: ${debitValue} (${debitAccountCode}), Credit: 596`);
       }
     });
 
@@ -1395,7 +1395,7 @@ const handleSave = async (): Promise<void> => {
         console.log(`  Debit from row: ${debitValue} (raw: ${row.debit})`);
         console.log(`  Debit Account Code: ${debitAccountCode}`);
         console.log(`  Debit Account Desc: ${debitAccountDesc}`);
-        console.log(`  Credit will be hardcoded to: 203`);
+        console.log(`  Credit will be hardcoded to: 596`);
         console.log(`  Credit Account Code: ${row.credit_account_code || "596"}`);
         console.log(`  Credit Account Desc: ${row.credit_account_desc || ""}`);
         console.log(`  freight_charged_to: P (Party)`);
@@ -1417,7 +1417,7 @@ const handleSave = async (): Promise<void> => {
           debit_account_code: debitAccountCode,
           debit_account_desc: debitAccountDesc,
           
-          // Credit information (always 203)
+          // Credit information (always 596)
           credit: 596,
           credit_account_code: row.credit_account_code || "596",
           credit_account_desc: row.credit_account_desc || "",
@@ -1477,7 +1477,7 @@ console.log("✅ Freight voucher saved successfully:", result);
 const pw = window.open("", "_blank");
 
 // ✅ 2) Auto print the newly saved freight id
-await handlePrint(result.freight_id, pw);
+// await handlePrint(result.freight_id, pw);
 
 // ✅ 3) then navigate
 setLocation("/voucher-view");
@@ -1550,7 +1550,7 @@ setLocation("/voucher-view");
 //           debit_account_code: debitAccountCode,
 //           debit_account_desc: debitAccountDesc,
           
-//           // Credit information (always 203)
+//           // Credit information (always 596)
 //           credit: 596,
 //           credit_account_code: row.credit_account_code || "596",
 //           credit_account_desc: row.credit_account_desc || "",
@@ -1589,7 +1589,7 @@ setLocation("/voucher-view");
 //           debit_account_code: debitAccountCode,
 //           debit_account_desc: debitAccountDesc,
           
-//           // Credit information (always 203)
+//           // Credit information (always 596)
 //           credit: 596,
 //           credit_account_code: row.credit_account_code || "596",
 //           credit_account_desc: row.credit_account_desc || "",
